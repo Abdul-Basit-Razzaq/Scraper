@@ -4,6 +4,15 @@
   "version": "1.0.0",
   "description": "Scrape DOM data, tables, links, images, or custom elements directly in Firefox. Instant preview & export to CSV or JSON without any server backend.",
   "author": "Antigravity",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dom-scraper-pro@abdulbasit.com",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": false
+      }
+    }
+  },
   "icons": {
     "16": "icons/icon.svg",
     "48": "icons/icon.svg",

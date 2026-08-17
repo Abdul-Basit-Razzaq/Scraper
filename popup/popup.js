@@ -239,17 +239,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusTitle = document.getElementById('pickerStatusTitle');
     const statusDesc = document.getElementById('pickerStatusDesc');
 
+    btnTogglePicker.replaceChildren();
+    const iconSpan = document.createElement('span');
+
     if (isPickerActive) {
       statusCard.classList.add('active');
       statusTitle.textContent = 'Picker Active on Page';
       statusDesc.textContent = 'Hover and click any element on the webpage window to scrape.';
-      btnTogglePicker.innerHTML = '<span>⏹️</span> Stop Picker';
+      iconSpan.textContent = '⏹️';
+      btnTogglePicker.appendChild(iconSpan);
+      btnTogglePicker.appendChild(document.createTextNode(' Stop Picker'));
       btnTogglePicker.classList.replace('btn-primary', 'btn-secondary');
     } else {
       statusCard.classList.remove('active');
       statusTitle.textContent = 'Picker is Idle';
       statusDesc.textContent = 'Click below to activate hover inspector on active tab.';
-      btnTogglePicker.innerHTML = '<span>🎯</span> Activate Visual Picker';
+      iconSpan.textContent = '🎯';
+      btnTogglePicker.appendChild(iconSpan);
+      btnTogglePicker.appendChild(document.createTextNode(' Activate Visual Picker'));
       btnTogglePicker.classList.replace('btn-secondary', 'btn-primary');
     }
   }
@@ -269,23 +276,41 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Render Table View
+  // Render Table View safely without innerHTML
   function renderResultsTable(data, isFiltered = false) {
     const count = data.length;
     resultsBadge.textContent = count;
     if (!isFiltered) scrapedCount.textContent = count;
 
+    resultsHead.replaceChildren();
+    resultsBody.replaceChildren();
+
     if (count === 0) {
-      resultsHead.innerHTML = '<tr><th>No data</th></tr>';
-      resultsBody.innerHTML = `
-        <tr>
-          <td class="empty-state">
-            <div class="empty-icon">📥</div>
-            <p>No scraped data available.</p>
-            <span>Use Quick Presets or Visual Picker to extract data.</span>
-          </td>
-        </tr>
-      `;
+      const headRow = document.createElement('tr');
+      const th = document.createElement('th');
+      th.textContent = 'No data';
+      headRow.appendChild(th);
+      resultsHead.appendChild(headRow);
+
+      const bodyRow = document.createElement('tr');
+      const td = document.createElement('td');
+      td.className = 'empty-state';
+
+      const iconDiv = document.createElement('div');
+      iconDiv.className = 'empty-icon';
+      iconDiv.textContent = '📥';
+
+      const p = document.createElement('p');
+      p.textContent = 'No scraped data available.';
+
+      const span = document.createElement('span');
+      span.textContent = 'Use Quick Presets or Visual Picker to extract data.';
+
+      td.appendChild(iconDiv);
+      td.appendChild(p);
+      td.appendChild(span);
+      bodyRow.appendChild(td);
+      resultsBody.appendChild(bodyRow);
       return;
     }
 
@@ -296,41 +321,42 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const headers = Array.from(keysSet);
 
-    // Build Header HTML
-    let headHTML = '<tr>';
+    // Build Header
+    const headRow = document.createElement('tr');
     headers.forEach(h => {
-      headHTML += `<th>${escapeHTML(h)}</th>`;
+      const th = document.createElement('th');
+      th.textContent = String(h);
+      headRow.appendChild(th);
     });
-    headHTML += '</tr>';
-    resultsHead.innerHTML = headHTML;
+    resultsHead.appendChild(headRow);
 
-    // Build Body HTML (Max 100 rows rendered in popup for performance)
-    let bodyHTML = '';
+    // Build Body (Max 100 rows rendered in popup for performance)
     const renderLimit = Math.min(count, 100);
 
     for (let i = 0; i < renderLimit; i++) {
       const row = data[i];
-      bodyHTML += '<tr>';
+      const tr = document.createElement('tr');
       headers.forEach(h => {
+        const td = document.createElement('td');
         const val = row[h] !== undefined ? String(row[h]) : '';
-        bodyHTML += `<td title="${escapeHTML(val)}">${escapeHTML(val)}</td>`;
+        td.textContent = val;
+        td.title = val;
+        tr.appendChild(td);
       });
-      bodyHTML += '</tr>';
+      resultsBody.appendChild(tr);
     }
 
     if (count > 100) {
-      bodyHTML += `<tr><td colspan="${headers.length}" style="text-align:center; color: var(--text-muted); padding: 8px;">... and ${count - 100} more rows (all will be exported)</td></tr>`;
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = headers.length;
+      td.style.textAlign = 'center';
+      td.style.color = 'var(--text-muted)';
+      td.style.padding = '8px';
+      td.textContent = `... and ${count - 100} more rows (all will be exported)`;
+      tr.appendChild(td);
+      resultsBody.appendChild(tr);
     }
-
-    resultsBody.innerHTML = bodyHTML;
-  }
-
-  function escapeHTML(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
   }
 
   // Export Data Logic (CSV / JSON)
