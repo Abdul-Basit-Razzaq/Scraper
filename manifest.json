@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "DOM Scraper Pro - No Backend Scraper",
+  "version": "1.0.0",
+  "description": "Scrape DOM data, tables, links, images, or custom elements directly in Firefox. Instant preview & export to CSV or JSON without any server backend.",
+  "author": "Antigravity",
+  "icons": {
+    "16": "icons/icon.svg",
+    "48": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon.svg",
+    "default_title": "DOM Scraper Pro"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

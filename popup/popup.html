@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM Scraper Pro</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>DOM Scraper <span class="badge">PRO</span></h1>
+          <p class="tagline">No Backend • 100% Serverless</p>
+        </div>
+      </div>
+      <div class="page-indicator" id="pageIndicator" title="Target Page">
+        <span class="status-dot"></span>
+        <span class="page-host" id="pageHost">Connecting...</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="presetsTab">
+        <span class="icon">⚡</span> Presets
+      </button>
+      <button class="tab-btn" data-tab="pickerTab">
+        <span class="icon">🎯</span> Visual Picker
+      </button>
+      <button class="tab-btn" data-tab="customTab">
+        <span class="icon">🔍</span> Custom CSS
+      </button>
+      <button class="tab-btn" data-tab="exportTab">
+        <span class="icon">📊</span> Results <span class="badge-count" id="resultsBadge">0</span>
+      </button>
+    </nav>
+
+    <!-- Tab Contents -->
+    <main class="tab-content">
+
+      <!-- PRESETS TAB -->
+      <section id="presetsTab" class="tab-pane active">
+        <div class="section-title">
+          <h3>Quick Extract Presets</h3>
+          <p>Instant 1-click scraping of common web components</p>
+        </div>
+        <div class="preset-grid">
+          <button class="preset-card" id="btnScrapeTables">
+            <div class="card-icon gradient-purple">📊</div>
+            <div class="card-info">
+              <h4>Tables</h4>
+              <p>Extract all <code>&lt;table&gt;</code> rows & columns</p>
+            </div>
+          </button>
+
+          <button class="preset-card" id="btnScrapeLinks">
+            <div class="card-icon gradient-blue">🔗</div>
+            <div class="card-info">
+              <h4>All Links</h4>
+              <p>Extract link text, URLs & target options</p>
+            </div>
+          </button>
+
+          <button class="preset-card" id="btnScrapeImages">
+            <div class="card-icon gradient-pink">🖼️</div>
+            <div class="card-info">
+              <h4>Images</h4>
+              <p>Extract image sources, alt tags & sizes</p>
+            </div>
+          </button>
+
+          <button class="preset-card" id="btnScrapeHeadings">
+            <div class="card-icon gradient-amber">📝</div>
+            <div class="card-info">
+              <h4>Headings</h4>
+              <p>Extract document outline (H1 - H6)</p>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- VISUAL PICKER TAB -->
+      <section id="pickerTab" class="tab-pane">
+        <div class="section-title">
+          <h3>Interactive Point & Click Selector</h3>
+          <p>Hover over elements on the live page and click to extract</p>
+        </div>
+        <div class="picker-box">
+          <div class="picker-status-card">
+            <div class="picker-pulse"></div>
+            <div>
+              <h4 id="pickerStatusTitle">Picker is Idle</h4>
+              <p id="pickerStatusDesc">Click below to activate hover inspector on active tab.</p>
+            </div>
+          </div>
+          <div class="picker-actions">
+            <button class="btn btn-primary btn-lg" id="btnTogglePicker">
+              <span>🎯</span> Activate Visual Picker
+            </button>
+          </div>
+          <div class="picker-tips">
+            <h5>💡 Pro Tip:</h5>
+            <ul>
+              <li>Hovering highlights elements with dashed border & match count.</li>
+              <li>Clicking automatically scrapes all identical items on the page!</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOM CSS SELECTOR TAB -->
+      <section id="customTab" class="tab-pane">
+        <div class="section-title">
+          <h3>Custom CSS Selector</h3>
+          <p>Target specific DOM elements using CSS selectors</p>
+        </div>
+        <div class="custom-selector-form">
+          <div class="input-group">
+            <label for="cssSelectorInput">CSS Selector</label>
+            <input type="text" id="cssSelectorInput" placeholder="e.g. .product-card, #content h2, a.btn" value="a">
+          </div>
+          <button class="btn btn-primary" id="btnRunCustomScrape">
+            <span>🚀</span> Extract Matching Elements
+          </button>
+        </div>
+        <div class="selector-presets">
+          <span>Quick Examples:</span>
+          <div class="tags-row">
+            <span class="tag-chip" data-selector="article">article</span>
+            <span class="tag-chip" data-selector="main p">main p</span>
+            <span class="tag-chip" data-selector=".card">.card</span>
+            <span class="tag-chip" data-selector="ul > li">ul > li</span>
+            <span class="tag-chip" data-selector="button">button</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS & EXPORT TAB -->
+      <section id="exportTab" class="tab-pane">
+        <div class="results-toolbar">
+          <div class="results-stats">
+            <span class="stat-number" id="scrapedCount">0</span>
+            <span class="stat-label">Records Found</span>
+          </div>
+          <div class="toolbar-actions">
+            <input type="text" id="searchFilter" placeholder="Filter results..." class="search-input">
+            <button class="btn btn-secondary btn-sm" id="btnClearResults" title="Clear Scraped Data">
+              🗑️ Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Data Table Container -->
+        <div class="table-wrapper">
+          <table id="resultsTable">
+            <thead id="resultsHead">
+              <tr><th>No data scraped yet</th></tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr>
+                <td class="empty-state">
+                  <div class="empty-icon">📥</div>
+                  <p>No scraped data available.</p>
+                  <span>Use Quick Presets or Visual Picker above to extract data.</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Export Options Card -->
+        <div class="export-card">
+          <div class="export-row">
+            <div class="field-group">
+              <label for="exportFilename">Filename</label>
+              <input type="text" id="exportFilename" value="scraped-data">
+            </div>
+            <div class="field-group">
+              <label for="exportFormat">Format</label>
+              <select id="exportFormat">
+                <option value="csv">CSV (.csv)</option>
+                <option value="json">JSON (.json)</option>
+              </select>
+            </div>
+          </div>
+          <div class="export-actions">
+            <button class="btn btn-success btn-lg" id="btnDownload">
+              <span>💾</span> Download Data
+            </button>
+            <button class="btn btn-secondary btn-lg" id="btnCopyClipboard">
+              <span>📋</span> Copy
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Status Bar -->
+    <footer class="app-footer">
+      <span id="footerStatus">Ready to scrape</span>
+      <span class="version">v1.0.0</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
